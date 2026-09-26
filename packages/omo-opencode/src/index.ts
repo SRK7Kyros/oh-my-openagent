@@ -1,12 +1,17 @@
-import type { PluginModule } from "@opencode-ai/plugin"
+import type { DualPluginModule } from "./plugin/v2/types"
 import { opencodeV2Server } from "./opencode-v2/server-entry"
 import { createPluginModule } from "./testing/create-plugin-module"
 
-const pluginModule: PluginModule = createPluginModule()
+const pluginModule: DualPluginModule = createPluginModule()
 
 export const omoPlugin = pluginModule.server
 
-export default { ...pluginModule, setup: opencodeV2Server.setup }
+// Upstream's opencode-v2 entry only logs a notice; the fork's v2 adapter in
+// plugin/v2 is the real setup() on this host (OpenCode 2 is the live runtime).
+// Keep the export for API compatibility, but the default plugin uses our setup.
+export { opencodeV2Server }
+
+export default pluginModule
 
 export type {
   AgentName,

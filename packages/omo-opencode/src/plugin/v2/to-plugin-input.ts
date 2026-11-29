@@ -1,7 +1,20 @@
-import { $ } from "bun"
-
 import type { PluginContext } from "../types"
 import type { V2SetupContext } from "./types"
+
+/**
+ * `bun`'s shell only exists in the Bun runtime. The npm bundle is also imported
+ * outside it (the `dist bundle` tests load `dist/index.js` under Node to prove the
+ * plugin never touches Bun globals at import time), where a top-level
+ * `const { $ } = globalThis.Bun` threw `Cannot destructure property '$' of
+ * 'globalThis.Bun' as it is undefined` before any plugin code could run.
+ */
+function bunShell(): PluginContext["$"] {
+  const runtime = (globalThis as { Bun?: { $?: unknown } }).Bun
+  if (runtime?.$ === undefined) {
+    throw new Error("toV1PluginInput requires the Bun runtime: the v1 $ shell is unavailable")
+  }
+  return runtime.$ as PluginContext["$"]
+}
 
 /**
  * Adapts the v2 setup context to the v1 `PluginInput` the shared bootstrap
@@ -54,7 +67,7 @@ export function toV1PluginInput(ctx: V2SetupContext): PluginContext {
     worktree: ctx.location.worktree ?? directory,
     experimental_workspace: { register: () => {} },
     serverUrl: new URL("http://localhost"),
-    $: $ as PluginContext["$"],
+    $: bunShell(),
   }
 }
 

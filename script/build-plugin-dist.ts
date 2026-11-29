@@ -76,6 +76,7 @@ const PACKAGE_SHIM: Record<string, unknown> = {
 	name: "oh-my-opencode",
 	version: "0.0.0-dist",
 	private: true,
+	type: "module",
 	description:
 		"Generated manifest for the oh-my-opencode build output. opencode resolves a plugin's ./server and ./tui entrypoints from this exports map; without it the loader falls back to index.js for BOTH kinds and the TUI fails with 'must default export an object with tui()'.",
 	main: "./index.js",
@@ -121,7 +122,8 @@ async function main(): Promise<void> {
 		if (!existsSync(shim)) {
 			throw new Error(`missing ${shim}: run bun run build:plugin-dist`)
 		}
-		const parsed = JSON.parse(await readFile(shim, "utf8")) as { exports?: Record<string, unknown> }
+		const parsed = JSON.parse(await readFile(shim, "utf8")) as { type?: unknown; exports?: Record<string, unknown> }
+		if (parsed.type !== "module") throw new Error(`dist/package.json must declare "type": "module" (the bundles are ESM)`)
 		for (const key of ["./server", "./tui", "./schema.json"]) {
 			if (!(key in (parsed.exports ?? {}))) throw new Error(`dist/package.json exports is missing ${key}`)
 		}

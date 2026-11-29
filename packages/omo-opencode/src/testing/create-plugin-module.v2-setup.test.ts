@@ -40,6 +40,7 @@ const mockRunOpenCodeStartupMigration = mock(() => ({
   reloadRequired: false,
   results: [],
   skippedConflictCount: 0,
+  targetBackupPaths: [],
 }))
 const mockStartOmoProcessSweep = mock(() => Promise.resolve())
 const mockDetectDuplicateOmoPlugin = mock(() => ({

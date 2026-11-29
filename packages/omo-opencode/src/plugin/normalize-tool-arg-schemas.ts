@@ -4,15 +4,25 @@ import type { ToolDefinition } from "@opencode-ai/plugin"
 
 type ToolArgSchema = ToolDefinition["args"][string]
 
+// zod types the internals' `toJSONSchema` as `() => unknown`, so the override is
+// declared the same way here; narrowing a narrower signature through an
+// intersection is rejected by the compiler.
 type SchemaWithJsonSchemaOverride = ToolArgSchema & {
   _zod: ToolArgSchema["_zod"] & {
-    toJSONSchema?: () => Record<string, unknown>
+    toJSONSchema?: () => unknown
   }
 }
 
 function stripRootJsonSchemaFields(jsonSchema: Record<string, unknown>): Record<string, unknown> {
   const { $schema: _schema, ...rest } = jsonSchema
   return rest
+}
+
+function requireJsonSchemaObject(value: unknown): Record<string, unknown> {
+  if (!isPlainRecord(value)) {
+    throw new TypeError("JSON Schema conversion did not return an object")
+  }
+  return value
 }
 
 function attachJsonSchemaOverride(schema: SchemaWithJsonSchemaOverride): void {
@@ -63,7 +73,7 @@ export function argsToJsonSchema(args: Record<string, ToolArgSchema>): Record<st
     try {
       const override = schema._zod.toJSONSchema
       const jsonSchema = override ? override() : tool.schema.toJSONSchema(schema)
-      properties[key] = stripRootJsonSchemaFields(jsonSchema)
+      properties[key] = stripRootJsonSchemaFields(requireJsonSchemaObject(jsonSchema))
     } catch (error) {
       throw new Error(`tool arg "${key}" JSON Schema conversion failed`, { cause: error })
     }
@@ -80,8 +90,6 @@ export function argsToJsonSchema(args: Record<string, ToolArgSchema>): Record<st
 }
 
 const UNSUPPORTED_SCHEMA_KEYWORDS = new Set(["contentEncoding", "contentMediaType"])
-
-
 
 function normalizeJsonSchemaRef(value: string): string {
   if (value.startsWith("#") || value.includes(":") || value.startsWith("/")) {

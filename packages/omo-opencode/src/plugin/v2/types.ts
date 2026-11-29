@@ -1,4 +1,4 @@
-import type { PluginModule } from "@opencode-ai/plugin"
+import type { PluginModule, ToolDefinition } from "@opencode-ai/plugin"
 
 // ---------------------------------------------------------------------------
 // Minimal structural types for the OpenCode v2 plugin surface.
@@ -88,6 +88,13 @@ export type V2AgentEditor = {
   default(id: string | undefined): void
   get(id: string): unknown
   update(id: string, update: (agent: Record<string, unknown>) => void): void
+}
+
+/** v2 agent permission rule (`Agent.Permission.Rule`); the host evaluates the ruleset last-match-wins. */
+export type V2PermissionRule = {
+  action: string
+  resource: string
+  effect: "allow" | "deny" | "ask"
 }
 
 export type V2ProviderEditor = {
@@ -182,7 +189,7 @@ export type EventIn = { event: { type: string; properties?: unknown } & Record<s
 
 export type V1ToolDefinition = {
   description: string
-  args: Record<string, unknown>
+  args: ToolDefinition["args"]
   execute: (...args: never[]) => unknown
 }
 

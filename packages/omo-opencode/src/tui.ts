@@ -15,15 +15,6 @@ import { opencodeV2Tui } from "./opencode-v2/tui-entry"
 import { log } from "./shared/logger"
 import { trackLoadedPluginSandbox } from "./hooks/auto-update-checker/checker/sandbox-refresh"
 
-<<<<<<< HEAD
-type SolidRuntime<Node> = {
-  readonly createElement: (tag: string) => Node
-  readonly insert: (
-    parent: Node,
-    child: Node | string | readonly Node[] | (() => Node | string | readonly Node[]),
-  ) => unknown
-  readonly setProp: (node: Node, name: string, value: unknown) => unknown
-=======
 // The OpenCode v2 TUI plugin contract is `{ id, setup(context) }`. This module is
 // built against the v1 `TuiPluginApi` types that OMO still ships, so the context
 // surface it consumes is declared structurally here instead of imported.
@@ -37,7 +28,6 @@ type TuiResolvedTheme = {
   }
   readonly border: { readonly base: RGBA }
   readonly hue: { readonly accent: Readonly<Record<number, RGBA>> }
->>>>>>> 734a9a6d2b (fix(tui): run the TUI plugin through the v2 setup(context) contract)
 }
 
 type TuiLocation = { readonly directory: string }

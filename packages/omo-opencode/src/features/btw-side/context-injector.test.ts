@@ -387,7 +387,7 @@ describe("createBtwSideContextInjectorHook", () => {
     expect(attempts).toBe(2)
   })
 
-  it("#given persistent metadata errors #when a request cannot be classified #then the turn is rejected before tools or idle", async () => {
+  it("#given persistent metadata errors #when a request cannot be classified #then the turn proceeds without BTW injection", async () => {
     // given
     const sessionID = "ses_unclassified"
     const hook = createBtwSideContextInjectorHook({
@@ -413,11 +413,11 @@ describe("createBtwSideContextInjectorHook", () => {
     })
 
     // when
-    const transform = hook["experimental.chat.messages.transform"]!({}, output)
+    await hook["experimental.chat.messages.transform"]!({}, output)
 
     // then
-    await expect(transform).rejects.toThrow("Unable to classify session for BTW isolation.")
     expect(isTrackedBtwSideSession(sessionID)).toBe(false)
+    expect(output.messages).toHaveLength(1)
   })
 
   it("#given a parent request #when a side session exists #then side messages never enter the parent", async () => {

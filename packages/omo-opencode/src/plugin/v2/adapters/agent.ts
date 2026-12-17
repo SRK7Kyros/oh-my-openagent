@@ -140,13 +140,15 @@ export function applyAgentEntry(
   }
 
   const request = isRecord(agent.request) ? agent.request : {}
-  if (!isRecord(request.headers)) request.headers = {}
-  if (!isRecord(request.body)) request.body = {}
+  const headers = isRecord(request.headers) ? request.headers : {}
+  const body = isRecord(request.body) ? request.body : {}
   const incoming = isRecord(definition.request) ? definition.request : undefined
   if (incoming) {
-    if (isRecord(incoming.headers)) Object.assign(request.headers, incoming.headers)
-    if (isRecord(incoming.body)) Object.assign(request.body, incoming.body)
+    if (isRecord(incoming.headers)) Object.assign(headers, incoming.headers)
+    if (isRecord(incoming.body)) Object.assign(body, incoming.body)
   }
+  request.headers = headers
+  request.body = body
   agent.request = request
 
   agent.permissions = buildAgentPermissions(definition)

@@ -50,7 +50,7 @@ export function argsToJsonSchema(args: Record<string, ToolArgSchema>): Record<st
     try {
       const override = schema._zod.toJSONSchema
       const jsonSchema = override ? override() : tool.schema.toJSONSchema(schema)
-      properties[key] = stripRootJsonSchemaFields(jsonSchema)
+      properties[key] = stripRootJsonSchemaFields(jsonSchema as Record<string, unknown>)
     } catch (error) {
       throw new Error(`tool arg "${key}" JSON Schema conversion failed`, { cause: error })
     }

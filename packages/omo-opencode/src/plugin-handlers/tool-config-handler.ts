@@ -126,6 +126,11 @@ export function applyToolConfig(params: {
       ...denyTodoTools,
       bash: "deny",
       interactive_bash: "deny",
+      // `bash` also expands to the Code Mode `execute` action (permissionKeyToActions ->
+      // ["execute", "bash"]), so the deny above disables Code Mode and advertises every tool
+      // natively instead of via the compact catalog: 99,738 vs 43,972 prompt tokens, measured
+      // 2026-11-15. Later rules win, so this re-allow lands after the `bash` deny.
+      execute: "allow",
     }
   }
   const junior = agentByKey(params.agentResult, "sisyphus-junior", params.pluginConfig)

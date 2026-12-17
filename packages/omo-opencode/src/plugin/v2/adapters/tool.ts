@@ -17,6 +17,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
+// v1 executors answer with a bare string or `{ title, output, metadata }`. v2's no-output tool
+// shape is `{ content, metadata }` and forbids an `output` key, and the registry probes the
+// result with `"output" in result` before reading `content` - which throws outright on a string.
+// Without this conversion every omo tool that returns prose died in Code Mode with
+// `a is not an Object (evaluating '"output" in a')`.
+export function toV2ToolResult(result: unknown): unknown {
+  if (typeof result === "string") return { content: result }
+  if (!isRecord(result)) return { content: String(result) }
+  const { title: _title, output, ...rest } = result
+  if (output === undefined) return rest
+  const text = typeof output === "string" ? output : (JSON.stringify(output) ?? String(output))
+  return { ...rest, content: rest.content ?? text }
+}
+
+function v2Execute(execute: V2ToolInfo["execute"]): V2ToolInfo["execute"] {
+  return (async (...args: never[]) => toV2ToolResult(await execute(...args))) as V2ToolInfo["execute"]
+}
+
 // 7. tool.execute.before -> ctx.tool.hook("execute.before")
 //    event.input is mutable; a handler throw propagates so v2 denies the call.
 export function createToolBeforeAdapter(dispatch: V2Dispatch) {
@@ -94,7 +112,7 @@ export function createToolTransformAdapter(dispatch: V2Dispatch) {
         description: definition.description,
         input,
         inputSchema: input,
-        execute: definition.execute,
+        execute: v2Execute(definition.execute),
       }
       editor.add(added)
     }

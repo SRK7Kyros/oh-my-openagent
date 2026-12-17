@@ -96,9 +96,14 @@ export function createBtwSideContextInjectorHook(args: { client: PluginContext["
         })
       }
     }
-    throw new Error("Unable to classify session for BTW isolation.", {
-      cause: lastError,
+    // Non-fatal: a session that cannot be classified is treated as "not a BTW side session"
+    // rather than failing the whole plugin hook chain.
+    log("[btw-side] classification unavailable, skipping injection", {
+      sessionID,
+      error: lastError instanceof Error ? lastError.stack : String(lastError),
     })
+    rememberBounded(metadataCache, sessionID, null, MAX_METADATA_CACHE_ENTRIES)
+    return undefined
   }
 
   async function loadParentContext(

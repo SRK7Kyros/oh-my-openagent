@@ -10,6 +10,12 @@ import type { PluginModule } from "@opencode-ai/plugin"
 export type V2Registration = { dispose: () => Promise<void> }
 export type V2Cleanup = () => Promise<void>
 
+export type V2PermissionRule = {
+  action: string
+  resource: string
+  effect: "allow" | "deny" | "ask"
+}
+
 // --- v2 event payloads (structural subsets of the schema shapes) ---
 
 export type V2SystemPart = { type?: string; text?: string } & Record<string, unknown>

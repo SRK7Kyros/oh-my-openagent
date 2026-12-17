@@ -15,19 +15,20 @@ function stripRootJsonSchemaFields(jsonSchema: Record<string, unknown>): Record<
   return rest
 }
 
-function attachJsonSchemaOverride(schema: SchemaWithJsonSchemaOverride): void {
-  if (schema._zod.toJSONSchema) {
+function attachJsonSchemaOverride(schema: ToolArgSchema): void {
+  const target = schema as SchemaWithJsonSchemaOverride
+  if (target._zod.toJSONSchema) {
     return
   }
 
-  schema._zod.toJSONSchema = (): Record<string, unknown> => {
-    const originalOverride = schema._zod.toJSONSchema
-    delete schema._zod.toJSONSchema
+  target._zod.toJSONSchema = (): Record<string, unknown> => {
+    const originalOverride = target._zod.toJSONSchema
+    delete target._zod.toJSONSchema
 
     try {
-      return stripRootJsonSchemaFields(tool.schema.toJSONSchema(schema))
+      return stripRootJsonSchemaFields(tool.schema.toJSONSchema(target))
     } finally {
-      schema._zod.toJSONSchema = originalOverride
+      target._zod.toJSONSchema = originalOverride
     }
   }
 }
@@ -63,7 +64,7 @@ export function argsToJsonSchema(args: Record<string, ToolArgSchema>): Record<st
     try {
       const override = schema._zod.toJSONSchema
       const jsonSchema = override ? override() : tool.schema.toJSONSchema(schema)
-      properties[key] = stripRootJsonSchemaFields(jsonSchema)
+      properties[key] = stripRootJsonSchemaFields(jsonSchema as Record<string, unknown>)
     } catch (error) {
       throw new Error(`tool arg "${key}" JSON Schema conversion failed`, { cause: error })
     }

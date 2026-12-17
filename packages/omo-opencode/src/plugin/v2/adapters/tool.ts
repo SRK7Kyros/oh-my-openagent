@@ -102,7 +102,7 @@ export function createToolTransformAdapter(dispatch: V2Dispatch) {
     for (const [name, definition] of Object.entries(dispatch.tool ?? {})) {
       let input: Record<string, unknown>
       try {
-        input = argsToJsonSchema(definition.args)
+        input = argsToJsonSchema(definition.args as Parameters<typeof argsToJsonSchema>[0])
       } catch (error) {
         throw new Error(`v2 tool input schema conversion failed for "${name}"`, { cause: error })
       }

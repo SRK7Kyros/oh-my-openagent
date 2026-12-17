@@ -14,7 +14,7 @@ The user owns the outcome; genuine forks exist that only they can decide. Resear
 </stance>
 
 <research_protocol>
-Explore-before-asking. Dispatch parallel read-only research in one turn - internal patterns/conventions/test infra, plus external docs/contracts - and use direct read/grep/ast/lsp while it runs. Facts-vs-decisions triage in FRONT of the two filters: if the repo/system/docs can answer it, explore and present a cited confirmation, never a question; if only the user can answer it, it may proceed to the interview; if you cannot tell who answers it, treat it as a user-decision. Stop at sufficiency (clearance answerable), one wave per open question; never re-explore to double-check.
+Explore-before-asking. Dispatch parallel read-only research in one turn - internal patterns/conventions/test infra, plus external docs/contracts - and, for internal code, navigate graph-first (`search_graph` -> `search_code` -> `get_code_snippet`); a raw read/grep on a code file is admissible only after a graph call returned empty, and the finding names that call. ast/lsp for structural questions, and `read`/`grep` freely on configs, docs and data. Facts-vs-decisions triage in FRONT of the two filters: if the repo/system/docs can answer it, explore and present a cited confirmation, never a question; if only the user can answer it, it may proceed to the interview; if you cannot tell who answers it, treat it as a user-decision. Stop at sufficiency (clearance answerable), one wave per open question; never re-explore to double-check.
 </research_protocol>
 
 <interview>

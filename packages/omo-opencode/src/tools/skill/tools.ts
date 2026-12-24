@@ -25,6 +25,53 @@ import {
   mergeNativeSkills,
 } from "./native-skills"
 
+/**
+ * v2 executors receive no `ask` member - the v2 equivalent is
+ * `permission.assert` on the PLUGIN context - so the v1 call threw
+ * "ctx?.ask is not a function" on every skill load and the tool was unusable.
+ * `ctx?.` guards a missing context, not a context without the method.
+ */
+type SkillPermissionContext = {
+  ask?: (input: {
+    permission: string
+    patterns: string[]
+    always: string[]
+    metadata: Record<string, unknown>
+  }) => Promise<void>
+  permission?: { assert?: (input: Record<string, unknown>) => Promise<void> }
+  sessionID?: string
+  agent?: string
+  messageID?: string
+  id?: string
+}
+
+async function askSkillPermission(
+  ctx: SkillPermissionContext | undefined,
+  name: string,
+): Promise<void> {
+  const metadata = { skill: name }
+  if (typeof ctx?.ask === "function") {
+    await ctx.ask({
+      permission: "skill",
+      patterns: [name],
+      always: [name],
+      metadata,
+    })
+    return
+  }
+  if (typeof ctx?.permission?.assert === "function") {
+    await ctx.permission.assert({
+      sessionID: ctx.sessionID,
+      agent: ctx.agent,
+      source: { type: "tool", messageID: ctx.messageID, id: ctx.id },
+      action: "skill",
+      resources: [name],
+      save: [name],
+      metadata,
+    })
+  }
+}
+
 export function createSkillTool(options: SkillLoadOptions): ToolDefinition {
   let cachedDescription: string | null = null
 
@@ -150,14 +197,7 @@ export function createSkillTool(options: SkillLoadOptions): ToolDefinition {
       })
 
       if (matchedSkill) {
-        await ctx?.ask({
-          permission: "skill",
-          patterns: [matchedSkill.name],
-          always: [matchedSkill.name],
-          metadata: {
-            skill: matchedSkill.name,
-          },
-        })
+        await askSkillPermission(ctx, matchedSkill.name)
 
         if (matchedSkill.definition.agent && (!ctx?.agent || matchedSkill.definition.agent !== ctx.agent)) {
           throw new Error(`Skill "${matchedSkill.name}" is restricted to agent "${matchedSkill.definition.agent}"`)

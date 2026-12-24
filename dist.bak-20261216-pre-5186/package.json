@@ -1,0 +1,15 @@
+{
+  "name": "oh-my-opencode",
+  "version": "5.1.30",
+  "private": true,
+  "description": "Generated manifest for the oh-my-opencode build output. opencode resolves a plugin's ./server and ./tui entrypoints from this exports map; without it the loader falls back to index.js for BOTH kinds and the TUI fails with 'must default export an object with tui()'.",
+  "main": "./index.js",
+  "exports": {
+    ".": {
+      "import": "./index.js"
+    },
+    "./server": "./index.js",
+    "./tui": "./tui.js",
+    "./schema.json": "./oh-my-opencode.schema.json"
+  }
+}

@@ -95,6 +95,42 @@ describe("createSkillTool", () => {
     expect(getAllSkills.mock.calls.length).toBe(baselineGetAllSkillsCalls + 1)
   })
 
+  it("loads a skill when the executor context has no ask hook", async () => {
+    // given
+    const { ask: _ask, ...contextWithoutAsk } = mockContext
+    const skillTool = await createSkillTool({})
+
+    // when
+    const output = await skillTool.execute(
+      { name: "lazy-skill" },
+      contextWithoutAsk as unknown as ToolContext,
+    )
+
+    // then
+    expect(output).toContain("## Skill: lazy-skill")
+  })
+
+  it("forwards the skill permission request to the v2 permission service", async () => {
+    // given
+    const assert = mock(async () => {})
+    const { ask: _ask, ...contextWithoutAsk } = mockContext
+    const v2Context = { ...contextWithoutAsk, permission: { assert } } as unknown as ToolContext
+    const skillTool = await createSkillTool({})
+
+    // when
+    await skillTool.execute({ name: "lazy-skill" }, v2Context)
+
+    // then
+    expect(assert).toHaveBeenCalledTimes(1)
+    expect(assert.mock.calls[0]?.[0]).toMatchObject({
+      sessionID: "test-session",
+      agent: "test-agent",
+      action: "skill",
+      resources: ["lazy-skill"],
+      save: ["lazy-skill"],
+    })
+  })
+
   it("clears the shared skill cache once on first execute in a session", async () => {
     // given
     const baselineClearSkillCacheCalls = clearSkillCache.mock.calls.length
